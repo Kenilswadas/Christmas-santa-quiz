@@ -10,10 +10,12 @@ export default function GiftBox({ index, state, onOpen }: Props) {
     <motion.button
       type="button" className={`present ${state}`} aria-label={`Open gift ${index + 1}`} onClick={onOpen} disabled={!idle}
       initial={{ opacity: 0, scale: 0.3, y: 80 }}
-      animate={{ opacity: state === "faded" ? 0.15 : 1, scale: state === "open" ? 1.12 : state === "faded" ? 0.8 : 1, y: idle ? [0, -12, 0] : 0, rotate: idle ? [-2, 2, -2] : 0 }}
-      transition={{ default: { type: "spring", delay: idle ? index * 0.12 : 0 }, y: { repeat: idle ? Infinity : 0, duration: 3, delay: index * 0.3 }, rotate: { repeat: idle ? Infinity : 0, duration: 5 } }}
+      animate={{ opacity: state === "faded" ? 0.15 : 1, scale: state === "open" ? 1.12 : state === "faded" ? 0.8 : 1, y: 0 }}
+      transition={{ type: "spring", delay: idle ? index * 0.12 : 0 }}
       whileHover={idle ? { scale: 1.1 } : undefined} whileTap={idle ? { scale: 0.95 } : undefined}
     >
+      {/* Floating bob and sway run as CSS animations, off the main thread */}
+      <span className="bob" style={{ animationDelay: `${index * 0.3}s` }}><span className="sway">
       <span className="aura" />
       {state === "open" && <span className="rays" />}
       <span className="hop">
@@ -28,6 +30,7 @@ export default function GiftBox({ index, state, onOpen }: Props) {
           animate={{ x: Math.cos(i) * (60 + i * 7), y: -80 - ((i * 53) % 150), opacity: 0 }}
           transition={{ duration: 1.5, delay: i * 0.03 }} />
       ))}
+      </span></span>
     </motion.button>
   );
 }

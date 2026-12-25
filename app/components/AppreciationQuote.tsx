@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import { motion } from "motion/react";
 
 // The emotional highlight of the finale: a glowing golden message panel.
@@ -16,8 +17,10 @@ export default function AppreciationQuote({ text, delay = 0.6 }: { text: string;
       <blockquote>
         <span className="sr-only">{text}</span>
         {words.map((w, i) => (
-          <motion.span key={i} aria-hidden="true" initial={{ opacity: 0, filter: "blur(6px)" }} animate={{ opacity: 1, filter: "blur(0px)" }}
-            transition={{ delay: delay + 0.5 + i * 0.07, duration: 0.5 }}>{w} </motion.span>
+          <Fragment key={i}>
+            <motion.span aria-hidden="true" className="word" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: delay + 0.5 + i * 0.07, duration: 0.5 }}>{w}</motion.span>{" "}
+          </Fragment>
         ))}
       </blockquote>
     </motion.figure>

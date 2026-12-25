@@ -20,6 +20,18 @@ const COMPANY = APP_CONFIG.IS_COMPANY_MODE;
 const TOTAL = 5;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Confetti drawn in a Web Worker (where supported) so it never stalls the animations on the page
+let fx: confetti.CreateTypes | null = null;
+function burst(options: confetti.Options) {
+  if (!fx) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "fx";
+    document.body.appendChild(canvas);
+    fx = confetti.create(canvas, { resize: true, useWorker: true, disableForReducedMotion: true });
+  }
+  fx(options);
+}
+
 export default function Home() {
   const [scene, setScene] = useState<Scene>("entrance");
   const [name, setName] = useState("");
@@ -42,7 +54,7 @@ export default function Home() {
   const run = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   function later(fn: () => void, ms: number) { timers.current.push(setTimeout(fn, ms)); }
-  function stopFireworks() { timers.current.forEach(clearTimeout); timers.current = []; confetti.reset(); }
+  function stopFireworks() { timers.current.forEach(clearTimeout); timers.current = []; fx?.reset(); }
   useEffect(() => stopFireworks, []);
 
   async function call(url: string, body?: object, quiet = false) {
@@ -95,6 +107,7 @@ export default function Home() {
     const check = await call("/api/py/answer", { session, id, choice });
     if (me !== run.current) return;
     if (check) {
+      setSession(check.session);
       setPicked({ choice, correct: check.correct });
       await wait(1300);
       if (me !== run.current) return;
@@ -102,7 +115,7 @@ export default function Home() {
         setIndex(index + 1);
         setPicked(null);
       } else {
-        const data = await call("/api/py/submit", { session });
+        const data = await call("/api/py/submit", { session: check.session });
         if (me !== run.current) return;
         if (data) { setResult(data); setScene("workshop"); }
         else setPicked(null);
@@ -120,6 +133,7 @@ export default function Home() {
     const res = await call("/api/py/answer", { session, id, choice });
     if (me !== run.current) return;
     if (res) {
+      setSession(res.session);
       setPicked({ choice, correct: res.correct, answer: res.answer, explanation: res.explanation });
       setTally((t) => ({ ...t, [id]: res.correct }));
     }
@@ -149,7 +163,7 @@ export default function Home() {
     const me = run.current;
     setGift(i);
     for (let t = 0; t < 4; t++) {
-      later(() => confetti({ particleCount: 70, spread: t ? 360 : 90, startVelocity: 40, shapes: ["star", "circle"], colors: ["#ffd166", "#fff4d6", "#c1121f"], origin: { x: [0.25, 0.1, 0.4, 0.25][t], y: [0.65, 0.3, 0.25, 0.2][t] }, disableForReducedMotion: true }), 300 + t * 350);
+      later(() => burst({ particleCount: 70, spread: t ? 360 : 90, startVelocity: 40, shapes: ["star", "circle"], colors: ["#ffd166", "#fff4d6", "#c1121f"], origin: { x: [0.25, 0.1, 0.4, 0.25][t], y: [0.65, 0.3, 0.25, 0.2][t] } }), 300 + t * 350);
     }
     await wait(2200);
     if (me !== run.current) return;
@@ -158,7 +172,7 @@ export default function Home() {
     setScene("reveal");
     const colors = ["#ffd166", "#fff4d6", "#c1121f"];
     for (let t = 0; t < 10; t++) {
-      later(() => confetti({ particleCount: 45, spread: 360, startVelocity: 30, shapes: ["star", "circle"], colors, origin: { x: 0.15 + (t % 3) * 0.35, y: 0.25 + (t % 2) * 0.2 }, disableForReducedMotion: true }), 2500 + t * 400);
+      later(() => burst({ particleCount: 45, spread: 360, startVelocity: 30, shapes: ["star", "circle"], colors, origin: { x: 0.15 + (t % 3) * 0.35, y: 0.25 + (t % 2) * 0.2 } }), 2500 + t * 400);
     }
   }
 
@@ -187,7 +201,7 @@ export default function Home() {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap" />
       <main className="stage">
         <AnimatePresence>
-          <motion.div key={video || "quiz"} className="layer" initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }}>
+          <motion.div key={video || "quiz"} className="layer" initial={{ opacity: 0, scale: scene === "quiz" ? 1 : 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }}>
             {scene === "quiz" ? <img className="media dim" src="/posters/santa-entrance.jpg" alt="" />
               : scene === "count" ? <img className="media" src="/posters/gift-reveal.jpg" alt="" />
               : <SceneVideo name={video} onEnd={scene === "finale" && !COMPANY ? reset : undefined} />}
@@ -201,7 +215,7 @@ export default function Home() {
 
         <AnimatePresence mode="wait">
           <motion.section key={scene === "quiz" ? `q${index}` : scene === "entrance" ? `entrance-${employeeId}` : scene} className={`ui ${scene}${COMPANY ? " company" : ""}`}
-            initial={{ opacity: 0, y: 50, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5, delay: scene === "entrance" ? (employeeId ? 0.3 : 1.5) : scene === "workshop" ? 3 : 0 } }}
+            initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.5, delay: scene === "entrance" ? (employeeId ? 0.3 : 1.5) : scene === "workshop" ? 3 : 0 } }}
             exit={{ opacity: 0, y: -30, transition: { duration: 0.25 } }}>
             {scene === "entrance" && !COMPANY && (
               <form className="glass" onSubmit={start}>

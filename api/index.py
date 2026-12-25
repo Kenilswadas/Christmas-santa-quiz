@@ -1,7 +1,10 @@
+import base64
+import hashlib
+import hmac
 import json
+import os
 import random
 import secrets
-import threading
 import time
 from pathlib import Path
 from typing import Optional
@@ -43,25 +46,26 @@ SCORE_MESSAGES = {
     0: "Every great developer starts somewhere. Keep exploring and learning!",
 }
 
-# In-memory sessions. Fine for a single server process (local dev, one container).
-# On multi-instance/serverless hosting a session may land on another instance;
-# the frontend then falls back to the per-answer results it already received.
+# Stateless sessions: the quiz state travels with the browser as an HMAC-signed token,
+# so any server instance (Vercel/serverless included) can continue a quiz. Nothing is stored.
 SESSION_TTL = 2 * 60 * 60
-MAX_SESSIONS = 2000
-_sessions: dict[str, dict] = {}
-_lock = threading.Lock()
+SECRET = (os.environ.get("QUIZ_SECRET") or "santa-dev-secret-change-me").encode()
 
 
-def _prune(now: float):
-    for sid in [s for s, v in _sessions.items() if now - v["created"] > SESSION_TTL]:
-        del _sessions[sid]
-    while len(_sessions) >= MAX_SESSIONS:
-        del _sessions[min(_sessions, key=lambda s: _sessions[s]["created"])]
+def _sign(data: dict) -> str:
+    body = base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode()).decode().rstrip("=")
+    return body + "." + hmac.new(SECRET, body.encode(), hashlib.sha256).hexdigest()
 
 
-def _get_session(sid: str) -> dict:
-    s = _sessions.get(sid)
-    if not s or time.time() - s["created"] > SESSION_TTL:
+def _get_session(token: str) -> dict:
+    try:
+        body, sig = token.rsplit(".", 1)
+        if not hmac.compare_digest(sig, hmac.new(SECRET, body.encode(), hashlib.sha256).hexdigest()):
+            raise ValueError
+        s = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+    except Exception:
+        raise HTTPException(404, "Quiz session not found or expired")
+    if time.time() - s["created"] > SESSION_TTL:
         raise HTTPException(404, "Quiz session not found or expired")
     return s
 
@@ -89,13 +93,8 @@ def questions(employee: Optional[str] = None):
     if employee is not None:
         _employee(employee)
     ids = random.sample(list(BANK), QUESTIONS_PER_QUIZ)  # unique, randomly ordered
-    sid = secrets.token_urlsafe(16)
-    now = time.time()
-    with _lock:
-        _prune(now)
-        _sessions[sid] = {"employee": employee, "ids": ids, "results": {}, "created": now}
     return {
-        "session": sid,
+        "session": _sign({"employee": employee, "ids": ids, "results": {}, "created": time.time(), "nonce": secrets.token_hex(4)}),
         "total": QUESTIONS_PER_QUIZ,
         "questions": [{"id": i, "q": BANK[i]["q"], "code": BANK[i].get("code"), "options": BANK[i]["options"]} for i in ids],
     }
@@ -109,17 +108,17 @@ class Answer(BaseModel):
 
 @app.post("/api/py/answer")
 def answer(a: Answer):
-    with _lock:
-        s = _get_session(a.session)
-        if a.id not in s["ids"]:
-            raise HTTPException(400, "Question is not part of this session")
-        # The first answer to each question is final
-        if a.id not in s["results"]:
-            s["results"][a.id] = BANK[a.id]["answer"] == a.choice
-        correct = s["results"][a.id]
+    s = _get_session(a.session)
+    if a.id not in s["ids"]:
+        raise HTTPException(400, "Question is not part of this session")
+    # The first answer recorded in the token is final
+    if a.id not in s["results"]:
+        s["results"][a.id] = BANK[a.id]["answer"] == a.choice
+    correct = s["results"][a.id]
     q = BANK[a.id]
-    # The correct answer is revealed only once this question has been answered
-    return {"correct": correct, "answer": q["answer"], "explanation": q["explanation"]}
+    # The correct answer is revealed only once this question has been answered.
+    # The updated token (now including this answer) replaces the old one in the browser.
+    return {"correct": correct, "answer": q["answer"], "explanation": q["explanation"], "session": _sign(s)}
 
 
 class Submission(BaseModel):
@@ -129,11 +128,10 @@ class Submission(BaseModel):
 
 @app.post("/api/py/submit")
 def submit(data: Submission):
-    with _lock:
-        s = _get_session(data.session)
-        if data.employee != s["employee"]:
-            raise HTTPException(400, "Session belongs to someone else")
-        results = dict(s["results"])
+    s = _get_session(data.session)
+    if data.employee != s["employee"]:
+        raise HTTPException(400, "Session belongs to someone else")
+    results = s["results"]
     score = sum(results.values())
     out = {
         "score": score,
