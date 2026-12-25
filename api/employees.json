@@ -1,0 +1,124 @@
+[
+  {
+    "id": "abhishek-bhavnani",
+    "name": "Abhishek Bhavnani",
+    "shortName": "Abhishek",
+    "shortDescription": "Python · Generative AI · LLMs",
+    "skillTags": ["Python", "Generative AI", "LLMs", "Client projects"],
+    "personalizedMessage": "Your curiosity for Python, GenAI and LLMs keeps opening new possibilities. Keep building, experimenting and turning ideas into something extraordinary!"
+  },
+  {
+    "id": "anuj-patel",
+    "name": "Anuj Patel",
+    "shortName": "Anuj",
+    "shortDescription": "Ownership · Ruby on Rails · Full-stack",
+    "skillTags": ["Ownership", "Ruby on Rails", "Full-stack development", "Website creation"],
+    "greeting": "Ho Ho Ho! Anuj, Santa has something special waiting for you!",
+    "personalizedMessage": "Your ownership mindset and full-stack expertise make a real difference. Keep creating meaningful solutions and turning ideas into successful projects!"
+  },
+  {
+    "id": "dhvani-koshti",
+    "name": "Dhvani Koshti",
+    "shortName": "Dhvani",
+    "shortDescription": "Python · LLMs · LangChain",
+    "skillTags": ["Fast learner", "Python", "LLMs", "LangChain"],
+    "personalizedMessage": "Every new concept you grasp is another step forward. Your enthusiasm for Python, LLMs and LangChain is just the beginning of something exciting!"
+  },
+  {
+    "id": "gunjan-ranparia",
+    "name": "Gunjan Ranparia",
+    "shortName": "Gunjan",
+    "shortDescription": "Quality assurance · Precision · Attention to detail",
+    "skillTags": ["11+ years of QA", "Precision", "Attention to detail", "Quality assurance"],
+    "personalizedMessage": "Your experience, precision and attention to detail are truly valuable. Keep raising the quality bar and inspiring everyone through your dedication!"
+  },
+  {
+    "id": "harsh-suthar",
+    "name": "Harsh Suthar",
+    "shortName": "Harsh",
+    "shortDescription": "Collaboration · Ruby on Rails · Full-stack",
+    "skillTags": ["Collaboration", "Ruby on Rails", "Full-stack development"],
+    "personalizedMessage": "Your collaborative spirit and passion for Ruby on Rails development make teamwork stronger. Keep learning, creating and growing with confidence!"
+  },
+  {
+    "id": "jigna",
+    "name": "Jigna",
+    "shortName": "Jigna",
+    "shortDescription": "Founder & CEO",
+    "skillTags": ["Leadership", "Entrepreneurship", "Continuous learning"],
+    "greeting": "Ho Ho Ho! Welcome, Jigna! Even Santa knows that great leaders deserve a little Christmas magic!",
+    "personalizedMessage": "Your leadership and commitment to learning are inspiring. From building Softcoding to embracing new opportunities at IIMA, keep leading with vision and creating possibilities for everyone!"
+  },
+  {
+    "id": "karan-soni",
+    "name": "Karan Soni",
+    "shortName": "Karan",
+    "shortDescription": "Fast learner · Exploring new technologies",
+    "skillTags": ["Fast learner", "Exploring development technologies"],
+    "personalizedMessage": "Every new technology you explore adds another strength to your journey. Keep asking questions, learning fearlessly and building your developer confidence!"
+  },
+  {
+    "id": "kenil-swadas",
+    "name": "Kenil Swadas",
+    "shortName": "Kenil",
+    "shortDescription": "React.js · Frontend · Python & GenAI",
+    "skillTags": ["React.js", "JavaScript", "REST APIs", "Payment integrations", "Python", "FastAPI", "Generative AI"],
+    "personalizedMessage": "Your journey from React development towards Python, FastAPI and GenAI shows your willingness to grow. Keep building, stay curious and turn every learning opportunity into your next achievement!"
+  },
+  {
+    "id": "nirav",
+    "name": "Nirav",
+    "shortName": "Nirav",
+    "shortDescription": "Ruby on Rails · Python · LangChain",
+    "skillTags": ["Ruby on Rails", "Client projects", "Python", "LLMs", "LangChain"],
+    "personalizedMessage": "Your experience in Ruby on Rails and dedication to exploring Python, LLMs and LangChain show that learning never stops. Keep bringing your knowledge and passion to every new challenge!"
+  },
+  {
+    "id": "nirmal",
+    "name": "Nirmal",
+    "shortName": "Nirmal",
+    "shortDescription": "Client projects · Confidence · Quick grasp",
+    "skillTags": ["Client projects", "Strong grasping ability", "Confidence"],
+    "personalizedMessage": "Your confidence, ability to grasp new concepts and contribution to client projects are valuable strengths. Keep trusting your abilities and discovering new possibilities!"
+  },
+  {
+    "id": "panchal-parth",
+    "name": "Panchal Parth",
+    "shortName": "Parth",
+    "shortDescription": "Quality assurance · CinemaPro testing",
+    "skillTags": ["Quality assurance", "Attention to detail", "CinemaPro testing"],
+    "personalizedMessage": "Your attention to detail and ability to uncover meaningful bugs help make CinemaPro better. Keep observing, exploring and making every product stronger!"
+  },
+  {
+    "id": "parth-padhiar",
+    "name": "Parth Padhiar",
+    "shortName": "Parth",
+    "shortDescription": "Backend · Full-stack · Events",
+    "skillTags": ["Backend development", "Full-stack development", "Event projects", "Versatility"],
+    "personalizedMessage": "Your versatility across backend development, full-stack work and event-related projects is a real strength. Keep bringing your enthusiasm to every new opportunity!"
+  },
+  {
+    "id": "saumya",
+    "name": "Saumya",
+    "shortName": "Saumya",
+    "shortDescription": "Adaptability · Python · GenAI",
+    "skillTags": ["Adaptability", "Multiple languages", "Python", "LLMs", "Generative AI"],
+    "personalizedMessage": "Your adaptability and ability to explore different technologies are remarkable. Keep experimenting, creating and showing how far curiosity and dedication can take you!"
+  },
+  {
+    "id": "vishwa-patel",
+    "name": "Vishwa Patel",
+    "shortName": "Vishwa",
+    "shortDescription": "Full-stack · Mobile · Design",
+    "skillTags": ["Full-stack development", "Mobile development", "Design", "Attention to detail"],
+    "personalizedMessage": "Your creativity across full-stack development, mobile applications and design makes your work special. Keep exploring new ideas, building with passion and letting your creativity shine!"
+  },
+  {
+    "id": "vijay-sir",
+    "name": "Vijay Sir",
+    "shortName": "Vijay Sir",
+    "shortDescription": "Owner",
+    "skillTags": ["Client communication", "Business development", "Friendly nature"],
+    "personalizedMessage": "Your friendly nature, client communication and passion for building opportunities create a positive environment for the team. Keep inspiring people and taking Softcoding towards new milestones!"
+  }
+]
