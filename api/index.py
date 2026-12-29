@@ -88,12 +88,18 @@ def employees(q: str = ""):
 
 
 @app.get("/api/py/questions")
-def questions(employee: Optional[str] = None):
+def questions(employee: Optional[str] = None, exclude: str = ""):
     # Both modes: five random questions from the bank. Company mode also ties the session to an employee.
     count = QUESTIONS_PER_QUIZ
     if employee is not None:
         count = min(int(_employee(employee).get("questionCount", QUESTIONS_PER_QUIZ)), len(BANK))
-    ids = random.sample(list(BANK), count)  # unique, randomly ordered
+    # No repeats: skip questions this visitor has already seen (sent by the browser);
+    # once too few unseen ones are left, start a fresh round over the whole bank
+    seen = set(exclude.split(","))
+    pool = [i for i in BANK if i not in seen]
+    if len(pool) < count:
+        pool = list(BANK)
+    ids = random.sample(pool, count)  # unique, randomly ordered
     return {
         "session": _sign({"employee": employee, "ids": ids, "results": {}, "created": time.time(), "nonce": secrets.token_hex(4)}),
         "total": count,

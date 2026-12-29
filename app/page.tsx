@@ -85,12 +85,21 @@ export default function Home() {
     if (busy) return;
     const me = run.current;
     setBusy(true);
+    // Remember which questions this person has seen so the next game has no repeats
+    const seenKey = `santa-seen:${(COMPANY && forEmployee?.id) || "public"}`;
+    let seen: string[] = [];
+    try { seen = JSON.parse(localStorage.getItem(seenKey) || "[]"); } catch {}
+    const exclude = `exclude=${encodeURIComponent(seen.join(","))}`;
     const data = COMPANY && forEmployee
-      ? await call(`/api/py/questions?employee=${encodeURIComponent(forEmployee.id)}`)
-      : await call("/api/py/questions");
+      ? await call(`/api/py/questions?employee=${encodeURIComponent(forEmployee.id)}&${exclude}`)
+      : await call(`/api/py/questions?${exclude}`);
     if (me !== run.current) return;
     setBusy(false);
     if (!data) return;
+    const ids: string[] = data.questions.map((q: Question) => q.id);
+    // The backend starts a fresh round when the bank runs out; start the memory over too
+    const next = ids.some((id) => seen.includes(id)) ? ids : [...seen, ...ids];
+    try { localStorage.setItem(seenKey, JSON.stringify(next)); } catch {}
     setSession(data.session); setQuestions(data.questions);
     setScene("quiz");
   }
