@@ -2,6 +2,7 @@
 //   santa-seen     string[]                       question ids already shown (used to avoid repeats)
 //   santa-results  { [id]: { ok, by, at } }       the answer given to each question
 //   santa-games    Game[]                         one entry per finished game
+//   santa-game     SavedGame                      the game in progress, so leaving the page (e.g. to /report) resumes it
 // Reading these never changes them, so the /report page is safe to open any time.
 
 export const SEEN_KEY = "santa-seen";
@@ -31,3 +32,17 @@ export function recordAnswer(id: string, ok: boolean, by: string) {
 export function recordGame(game: Game) {
   write(GAMES_KEY, [...getGames(), game].slice(-200));
 }
+
+export const GAME_KEY = "santa-game";
+export type SavedGame = {
+  employeeId: string | null; name: string; session: string;
+  questions: unknown[]; index: number; tally: Record<string, boolean>; picked: unknown; savedAt: number;
+};
+const GAME_MAX_AGE = 2 * 60 * 60 * 1000; // the backend's session lifetime
+
+export const saveGame = (g: Omit<SavedGame, "savedAt">) => write(GAME_KEY, { ...g, savedAt: Date.now() });
+export function loadGame(): SavedGame | null {
+  const g = read<SavedGame | null>(GAME_KEY, null);
+  return g && Date.now() - g.savedAt < GAME_MAX_AGE ? g : null;
+}
+export const clearGame = () => { try { localStorage.removeItem(GAME_KEY); } catch {} };

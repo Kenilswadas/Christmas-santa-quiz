@@ -140,3 +140,4 @@
 .level.easy { background: #8ff0c4; } .level.medium { background: #ffd166; } .level.hard { background: #ff8a8a; }
 .ui.quiz .glass { width: min(100%, 520px); }
 @media (max-width: 480px) { .code { font-size: 0.86rem; padding: 10px 12px; } .ui h2.question { font-size: 1.12rem; } .lights { gap: 8px; } .lights i { width: 11px; height: 11px; } }
+.report-link { font-size: 0.9rem; opacity: 0.85; text-shadow: none; }

@@ -58,7 +58,7 @@ export default function Report() {
         {failed && <p role="alert" className="glass">Santa couldn’t reach the server for the question list. Totals are unavailable, but your history is shown below.</p>}
 
         <section className="tiles" aria-label="Overview">
-          <div className="glass tile"><b>{seenSet.size}<small> / {total || "?"}</small></b><span>questions attempted</span></div>
+          <div className="glass tile"><b>{answered.length}<small> / {total || "?"}</small></b><span>questions answered</span></div>
           <div className="glass tile"><b>{total ? pending : "?"}</b><span>still pending</span></div>
           <div className="glass tile"><b>{answered.length ? `${pct(correct, answered.length)}%` : "–"}</b><span>accuracy ({correct} ✓ · {answered.length - correct} ✗)</span></div>
           <div className="glass tile"><b>{games.length}</b><span>games finished</span></div>
@@ -105,7 +105,7 @@ export default function Report() {
         </section>
 
         <section className="glass">
-          <h2>Attempted questions</h2>
+          <h2>Answered questions</h2>
           <p className="muted">Newest first. Pending questions stay hidden so nothing is spoiled.</p>
           {attempted.length === 0 ? <p className="muted">Nothing answered yet.</p> : (
             <ul className="attempts">
@@ -122,7 +122,7 @@ export default function Report() {
           {attempted.length > 30 && (
             <button type="button" className="ghost" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer" : `Show all ${attempted.length}`}</button>
           )}
-          {seenSet.size > answered.length && <p className="muted">{seenSet.size - answered.length} question{seenSet.size - answered.length === 1 ? " was" : "s were"} seen before results were recorded, so they count as attempted but have no ✓/✗.</p>}
+          {seenSet.size > answered.length && <p className="muted">{seenSet.size - answered.length} more question{seenSet.size - answered.length === 1 ? " is" : "s are"} seen but not answered yet (a game in progress, or played before results were recorded). They are excluded from future games but have no ✓/✗.</p>}
         </section>
       </div>
     </main>

@@ -9,7 +9,7 @@ import EmployeePicker from "./components/EmployeePicker";
 import AppreciationQuote from "./components/AppreciationQuote";
 import { APP_CONFIG } from "./config";
 import { EmployeeProfile, finaleHeadline, findEmployee, santaGreeting } from "./data/employees";
-import { getSeen, recordAnswer, recordGame, setSeen } from "./data/progress";
+import { clearGame, getSeen, loadGame, recordAnswer, recordGame, saveGame, setSeen } from "./data/progress";
 import "./santa.css";
 
 type Question = { id: string; q: string; code?: string | null; options: string[]; level?: "easy" | "medium" | "hard" };
@@ -60,6 +60,22 @@ export default function Home() {
   function stopFireworks() { timers.current.forEach(clearTimeout); timers.current = []; fx?.reset(); }
   useEffect(() => stopFireworks, []);
 
+  // Resume a game in progress (e.g. after visiting /report) instead of starting over
+  useEffect(() => {
+    const g = loadGame();
+    if (!g) return;
+    if (COMPANY ? !findEmployee(g.employeeId) : !g.name) { clearGame(); return; }
+    setEmployeeId(g.employeeId); setName(g.name); setSession(g.session);
+    setQuestions(g.questions as Question[]); setIndex(g.index); setTally(g.tally);
+    setPicked(COMPANY ? (g.picked as Picked | null) : null); // public mode auto-advances, so re-show the question
+    setScene("quiz");
+  }, []);
+
+  // Keep the game in progress saved; it is cleared when the game ends or restarts
+  useEffect(() => {
+    if (scene === "quiz" && session && questions.length) saveGame({ employeeId, name, session, questions, index, tally, picked });
+  }, [scene, session, questions, index, tally, picked, employeeId, name]);
+
   async function call(url: string, body?: object, quiet = false) {
     setError("");
     try {
@@ -78,6 +94,7 @@ export default function Home() {
   function clearQuiz() {
     run.current++;
     stopFireworks();
+    clearGame();
     setSession(null); setQuestions([]); setTally({}); setIndex(0);
     setPicked(null); setResult(null); setGift(null); setBusy(false); setError("");
   }
@@ -130,6 +147,7 @@ export default function Home() {
         const data = await call("/api/py/submit", { session: check.session });
         if (me !== run.current) return;
         if (data) {
+          clearGame();
           recordGame({ by: name.trim(), score: data.score, total: questions.length, at: Date.now() });
           setResult(data); setScene(still ? "finale" : "workshop");
         } else setPicked(null);
@@ -164,6 +182,7 @@ export default function Home() {
     if (me !== run.current) return;
     const ownQuote = data?.employee?.id === employeeId && data?.quote;
     const score = typeof data?.score === "number" ? data.score : Object.values(tally).filter(Boolean).length;
+    clearGame();
     recordGame({ by: employee?.name ?? who, score, total: questions.length, at: Date.now() });
     // Fall back to the backend's per-answer results and the profile's own message
     setResult({
@@ -298,6 +317,7 @@ export default function Home() {
                     </button>
                   </motion.div>
                 )}
+                <a className="ghost report-link" href="/report">📊 Progress report</a>
               </div>
             )}
 
