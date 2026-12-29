@@ -9,7 +9,7 @@ import EmployeePicker from "./components/EmployeePicker";
 import AppreciationQuote from "./components/AppreciationQuote";
 import { APP_CONFIG } from "./config";
 import { EmployeeProfile, finaleHeadline, findEmployee, santaGreeting } from "./data/employees";
-import { clearGame, getSeen, loadGame, recordAnswer, recordGame, saveGame, setSeen } from "./data/progress";
+import { clearGame, getSeen, loadGame, recordAnswer, recordGame, saveGame, setSeen, syncStores } from "./data/progress";
 import "./santa.css";
 
 type Question = { id: string; q: string; code?: string | null; options: string[]; level?: "easy" | "medium" | "hard" };
@@ -62,6 +62,7 @@ export default function Home() {
 
   // Resume a game in progress (e.g. after visiting /report) instead of starting over
   useEffect(() => {
+    syncStores();
     const g = loadGame();
     if (!g) return;
     if (COMPANY ? !findEmployee(g.employeeId) : !g.name) { clearGame(); return; }

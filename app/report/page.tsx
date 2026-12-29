@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getGames, getResults, getSeen, Game, QuestionResult } from "../data/progress";
+import { getGames, getResults, getSeen, syncStores, Game, QuestionResult } from "../data/progress";
 import "../santa.css";
 import "./report.css";
 
@@ -22,6 +22,7 @@ export default function Report() {
   const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
+    syncStores();
     setSeenIds(getSeen()); setResults(getResults()); setGames(getGames());
     fetch("/api/py/bank", { cache: "no-store" }).then((r) => r.json()).then((d) => setBank(d.questions)).catch(() => setFailed(true));
   }, []);
