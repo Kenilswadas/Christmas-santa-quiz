@@ -4,7 +4,16 @@ import { Fragment } from "react";
 import { motion } from "motion/react";
 
 // The emotional highlight of the finale: a glowing golden message panel.
-export default function AppreciationQuote({ text, delay = 0.6 }: { text: string; delay?: number }) {
+export default function AppreciationQuote({ text, delay = 0.6, still = false }: { text: string; delay?: number; still?: boolean }) {
+  // Static version: same golden panel, no particles or reveal animation
+  if (still) {
+    return (
+      <figure className="appreciation">
+        <span className="quote-mark" aria-hidden="true">“</span>
+        <blockquote>{text}</blockquote>
+      </figure>
+    );
+  }
   const words = text.split(" ");
   return (
     <motion.figure className="appreciation" initial={{ opacity: 0, scale: 0.92, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}

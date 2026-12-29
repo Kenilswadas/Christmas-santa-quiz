@@ -10,6 +10,9 @@ export type EmployeeProfile = {
   personalizedMessage: string;
   skillTags?: string[];
   greeting?: string;
+  // Optional per-person quiz settings
+  questionCount?: number; // default 5
+  staticMode?: boolean; // no videos, gifts or animations: quiz then result
 };
 
 export const EMPLOYEES: EmployeeProfile[] = data;

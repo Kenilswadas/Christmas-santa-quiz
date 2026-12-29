@@ -90,12 +90,13 @@ def employees(q: str = ""):
 @app.get("/api/py/questions")
 def questions(employee: Optional[str] = None):
     # Both modes: five random questions from the bank. Company mode also ties the session to an employee.
+    count = QUESTIONS_PER_QUIZ
     if employee is not None:
-        _employee(employee)
-    ids = random.sample(list(BANK), QUESTIONS_PER_QUIZ)  # unique, randomly ordered
+        count = min(int(_employee(employee).get("questionCount", QUESTIONS_PER_QUIZ)), len(BANK))
+    ids = random.sample(list(BANK), count)  # unique, randomly ordered
     return {
         "session": _sign({"employee": employee, "ids": ids, "results": {}, "created": time.time(), "nonce": secrets.token_hex(4)}),
-        "total": QUESTIONS_PER_QUIZ,
+        "total": count,
         "questions": [{"id": i, "q": BANK[i]["q"], "code": BANK[i].get("code"), "options": BANK[i]["options"]} for i in ids],
     }
 
@@ -133,12 +134,13 @@ def submit(data: Submission):
         raise HTTPException(400, "Session belongs to someone else")
     results = s["results"]
     score = sum(results.values())
+    total = len(s["ids"])
     out = {
         "score": score,
-        "total": QUESTIONS_PER_QUIZ,
+        "total": total,
         "answered": len(results),
-        "completed": len(results) == QUESTIONS_PER_QUIZ,
-        "scoreMessage": SCORE_MESSAGES[score],
+        "completed": len(results) == total,
+        "scoreMessage": SCORE_MESSAGES[round(score * 5 / total)],  # messages are written for a 0-5 scale
     }
     if s["employee"] is None:  # public mode: a generic Christmas quote
         return {**out, "quote": random.choice(QUOTES)}

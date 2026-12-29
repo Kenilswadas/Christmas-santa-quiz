@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { AnimatePresence, motion, MotionConfig, MotionGlobalConfig } from "motion/react";
 import confetti from "canvas-confetti";
 import SceneVideo from "./components/SceneVideo";
 import GiftBox from "./components/GiftBox";
@@ -17,7 +17,6 @@ type Picked = { choice: string; correct: boolean; answer?: string; explanation?:
 type Scene = "entrance" | "quiz" | "workshop" | "count" | "reveal" | "finale";
 
 const COMPANY = APP_CONFIG.IS_COMPANY_MODE;
-const TOTAL = 5;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Confetti drawn in a Web Worker (where supported) so it never stalls the animations on the page
@@ -48,6 +47,9 @@ export default function Home() {
   const [error, setError] = useState("");
 
   const employee = findEmployee(employeeId);
+  // Static mode (per employee): no videos, gifts or animations, straight from quiz to result
+  const still = COMPANY && !!employee?.staticMode;
+  MotionGlobalConfig.skipAnimations = still;
   const who = employee?.shortName ?? name;
 
   // Bumped on every reset so late responses from an old session are ignored
@@ -155,7 +157,7 @@ export default function Home() {
       quote: ownQuote || employee!.personalizedMessage,
     });
     setBusy(false);
-    setScene("workshop");
+    setScene(still ? "finale" : "workshop");
   }
 
   async function open(i: number) {
@@ -199,15 +201,16 @@ export default function Home() {
   return (
     <MotionConfig reducedMotion="user">
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap" />
-      <main className="stage">
+      <main className={`stage${still ? " still" : ""}`}>
         <AnimatePresence>
-          <motion.div key={video || "quiz"} className="layer" initial={{ opacity: 0, scale: scene === "quiz" ? 1 : 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }}>
+          <motion.div key={video || "quiz"} className="layer" initial={still ? false : { opacity: 0, scale: scene === "quiz" ? 1 : 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1 }}>
             {scene === "quiz" ? <img className="media dim" src="/posters/santa-entrance.jpg" alt="" />
               : scene === "count" ? <img className="media" src="/posters/gift-reveal.jpg" alt="" />
+              : still ? <img className="media" src={`/posters/${video}.jpg`} alt="" />
               : <SceneVideo name={video} onEnd={scene === "finale" && !COMPANY ? reset : undefined} />}
           </motion.div>
         </AnimatePresence>
-        {nextVideo && <video key={nextVideo} src={`/videos/${nextVideo}.mp4`} preload="auto" muted hidden />}
+        {nextVideo && !still && <video key={nextVideo} src={`/videos/${nextVideo}.mp4`} preload="auto" muted hidden />}
         <div className="aurora" aria-hidden="true" />
         {Array.from({ length: 24 }, (_, i) => (
           <span key={i} className="flake" aria-hidden="true" style={{ left: `${(i * 41) % 100}%`, fontSize: 7 + (i % 4) * 4, animationDuration: `${8 + (i % 6) * 2}s`, animationDelay: `-${i}s` }}>❄</span>
@@ -215,7 +218,7 @@ export default function Home() {
 
         <AnimatePresence mode="wait">
           <motion.section key={scene === "quiz" ? `q${index}` : scene === "entrance" ? `entrance-${employeeId}` : scene} className={`ui ${scene}${COMPANY ? " company" : ""}`}
-            initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.5, delay: scene === "entrance" ? (employeeId ? 0.3 : 1.5) : scene === "workshop" ? 3 : 0 } }}
+            initial={still ? false : { opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.5, delay: scene === "entrance" ? (employeeId ? 0.3 : 1.5) : scene === "workshop" ? 3 : 0 } }}
             exit={{ opacity: 0, y: -30, transition: { duration: 0.25 } }}>
             {scene === "entrance" && !COMPANY && (
               <form className="glass" onSubmit={start}>
@@ -240,6 +243,7 @@ export default function Home() {
                 <p className="eyebrow">🎅 Santa found you on his list</p>
                 <h1>{employee.name}</h1>
                 <p className="santa-says">{santaGreeting(employee)}</p>
+                {(employee.questionCount ?? 5) !== 5 && <p>Santa has prepared {employee.questionCount} questions just for you!</p>}
                 <button className="primary" disabled={busy}>{busy ? "Loading…" : "Start My Christmas Adventure"}</button>
                 <button type="button" className="ghost" onClick={() => selectEmployee(null)}>Not {employee.shortName}? Choose another name</button>
               </form>
@@ -247,10 +251,10 @@ export default function Home() {
 
             {scene === "quiz" && q && (
               <div className="glass">
-                <div className="lights" role="img" aria-label={`Question ${index + 1} of ${TOTAL}`}>
+                <div className="lights" role="img" aria-label={`Question ${index + 1} of ${questions.length}`}>
                   {questions.map((x, i) => <i key={x.id} className={i <= index ? "on" : ""} />)}
                 </div>
-                {COMPANY && <p className="progress">Question {index + 1} of {TOTAL}</p>}
+                {COMPANY && <p className="progress">Question {index + 1} of {questions.length}</p>}
                 <p className="santa-says" aria-live="polite">
                   {COMPANY
                     ? picked ? (picked.correct ? "🎅 Wonderful! Santa is impressed. Keep going!" : "🎅 Not quite, but every answer is a chance to learn something new. Here’s how it works…")
@@ -282,7 +286,7 @@ export default function Home() {
 
             {scene === "workshop" && (
               <>
-                <h2>{result!.score} out of 5, {who}!</h2>
+                <h2>{result!.score} out of {questions.length}, {who}!</h2>
                 {COMPANY && result!.scoreMessage && <p className="score-message">{result!.scoreMessage}</p>}
                 <p>{gifts === 6 ? "I’ve wrapped six gifts. Choose one." : "I still saved a special gift for you."}</p>
                 <div className={`gifts ${gifts === 1 ? "single" : ""}`}>
@@ -307,7 +311,7 @@ export default function Home() {
             {scene === "finale" && !COMPANY && (
               <div className="glass">
                 <h1>Merry Christmas, {name}!</h1>
-                <p>Your score: {result!.score} out of 5</p>
+                <p>Your score: {result!.score} out of {questions.length}</p>
                 <blockquote>
                   {message.split(" ").map((w, i) => (
                     <motion.span key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 + i * 0.18 }}>{w} </motion.span>
@@ -323,10 +327,10 @@ export default function Home() {
                 <h1>{employee.name}</h1>
                 <p className="headline">{finaleHeadline(employee)}</p>
                 <div className="stats">
-                  <span>⭐ Score: {result!.score} / 5</span>
-                  <span>🎁 {gifts === 1 ? "Your special gift" : `Gift ${gift! + 1} of 6`} opened</span>
+                  <span>⭐ Score: {result!.score} / {questions.length}</span>
+                  {!still && <span>🎁 {gifts === 1 ? "Your special gift" : `Gift ${gift! + 1} of 6`} opened</span>}
                 </div>
-                <AppreciationQuote text={message} />
+                <AppreciationQuote text={message} still={still} />
                 <p className="wishes">Merry Christmas and a Happy New Year from all of us at {APP_CONFIG.COMPANY_NAME}! 🎄</p>
                 <div className="actions">
                   <button className="primary" onClick={reset} disabled={busy}>{busy ? "Loading…" : "Play Again"}</button>
