@@ -1,0 +1,35 @@
+/* Progress report page: static, scrollable, same glass look as the quiz */
+.stage.report { position: static; inset: auto; height: auto; min-height: 100vh; overflow: auto; background: linear-gradient(#06102b, #0a1a45); text-shadow: none; }
+.report-wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px calc(40px + env(safe-area-inset-bottom)); display: grid; gap: 14px; text-align: left; }
+.report .glass { width: 100%; min-width: 0; padding: 18px 20px; }
+.report-wrap > * { min-width: 0; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.report header h1 { font-family: "Mountains of Christmas", cursive; font-size: 2.4rem; color: #ffd166; margin: 2px 0 4px; }
+.report h2 { font-family: Nunito, sans-serif; font-size: 1.15rem; color: #ffd166; margin: 0 0 10px; }
+.report .eyebrow { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #ffe9a3cc; }
+.report .muted { margin: 6px 0 0; font-size: 0.95rem; opacity: 0.8; overflow-wrap: anywhere; }
+.report .back { display: inline-block; width: auto; margin-top: 12px; padding: 10px 18px; text-decoration: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; }
+.tile b { font-size: 2rem; line-height: 1; color: #ffd166; }
+.tile b small { font-size: 1rem; opacity: 0.7; }
+.tile span { font-size: 0.85rem; opacity: 0.85; }
+.bar { height: 12px; border-radius: 999px; background: #ffffff1a; overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #8ff0c4, #ffd166, #ff8a8a); }
+.report table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.report th, .report td { padding: 8px 6px; border-bottom: 1px solid #ffffff14; text-align: left; white-space: nowrap; }
+.report th { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+.report .level { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; letter-spacing: 0.08em; color: #06102b; font-weight: 700; }
+.attempts { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.attempts li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #ffffff0a; font-size: 0.92rem; }
+.attempts li.ok .mark { color: #8ff0c4; } .attempts li.no .mark { color: #ff8a8a; }
+.attempts .mark { font-weight: 700; width: 1.2em; }
+.attempts code { font-family: ui-monospace, Consolas, monospace; color: #d7f5e6; }
+.attempts .who-when { margin-left: auto; opacity: 0.7; font-size: 0.82rem; text-align: right; }
+.report .ghost { width: auto; margin: 12px auto 0; }
+@media (max-width: 480px) {
+  .report header h1 { font-size: 2rem; }
+  .report .glass { padding: 14px; }
+  .report table { font-size: 0.85rem; } .report th, .report td { padding: 6px 4px; }
+  .attempts li { flex-wrap: wrap; } .attempts .who-when { width: 100%; margin-left: 2.2em; text-align: left; }
+}

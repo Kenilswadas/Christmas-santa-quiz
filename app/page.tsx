@@ -9,6 +9,7 @@ import EmployeePicker from "./components/EmployeePicker";
 import AppreciationQuote from "./components/AppreciationQuote";
 import { APP_CONFIG } from "./config";
 import { EmployeeProfile, finaleHeadline, findEmployee, santaGreeting } from "./data/employees";
+import { getSeen, recordAnswer, recordGame, setSeen } from "./data/progress";
 import "./santa.css";
 
 type Question = { id: string; q: string; code?: string | null; options: string[]; level?: "easy" | "medium" | "hard" };
@@ -87,9 +88,7 @@ export default function Home() {
     setBusy(true);
     // Remember which questions this person has seen so the next game has no repeats
     // One memory per device, shared by everyone who plays on it, so no question ever repeats here
-    const seenKey = "santa-seen";
-    let seen: string[] = [];
-    try { seen = JSON.parse(localStorage.getItem(seenKey) || "[]"); } catch {}
+    const seen = getSeen();
     const exclude = `exclude=${encodeURIComponent(seen.join(","))}`;
     const data = COMPANY && forEmployee
       ? await call(`/api/py/questions?employee=${encodeURIComponent(forEmployee.id)}&${exclude}`)
@@ -100,7 +99,7 @@ export default function Home() {
     const ids: string[] = data.questions.map((q: Question) => q.id);
     // The backend starts a fresh round when the bank runs out; start the memory over too
     const next = ids.some((id) => seen.includes(id)) ? ids : [...seen, ...ids];
-    try { localStorage.setItem(seenKey, JSON.stringify(next)); } catch {}
+    setSeen(next);
     setSession(data.session); setQuestions(data.questions);
     setScene("quiz");
   }
@@ -121,6 +120,7 @@ export default function Home() {
     if (check) {
       setSession(check.session);
       setPicked({ choice, correct: check.correct });
+      recordAnswer(id, check.correct, name.trim());
       await wait(1300);
       if (me !== run.current) return;
       if (index < questions.length - 1) {
@@ -129,8 +129,10 @@ export default function Home() {
       } else {
         const data = await call("/api/py/submit", { session: check.session });
         if (me !== run.current) return;
-        if (data) { setResult(data); setScene(still ? "finale" : "workshop"); }
-        else setPicked(null);
+        if (data) {
+          recordGame({ by: name.trim(), score: data.score, total: questions.length, at: Date.now() });
+          setResult(data); setScene(still ? "finale" : "workshop");
+        } else setPicked(null);
       }
     }
     setBusy(false);
@@ -148,6 +150,7 @@ export default function Home() {
       setSession(res.session);
       setPicked({ choice, correct: res.correct, answer: res.answer, explanation: res.explanation });
       setTally((t) => ({ ...t, [id]: res.correct }));
+      recordAnswer(id, res.correct, employee?.name ?? who);
     }
     setBusy(false);
   }
@@ -160,9 +163,11 @@ export default function Home() {
     const data = await call("/api/py/submit", { session, employee: employeeId }, true);
     if (me !== run.current) return;
     const ownQuote = data?.employee?.id === employeeId && data?.quote;
+    const score = typeof data?.score === "number" ? data.score : Object.values(tally).filter(Boolean).length;
+    recordGame({ by: employee?.name ?? who, score, total: questions.length, at: Date.now() });
     // Fall back to the backend's per-answer results and the profile's own message
     setResult({
-      score: typeof data?.score === "number" ? data.score : Object.values(tally).filter(Boolean).length,
+      score,
       scoreMessage: data?.scoreMessage ?? "Santa is proud of you for taking on every challenge!",
       quote: ownQuote || employee!.personalizedMessage,
     });
@@ -330,6 +335,7 @@ export default function Home() {
                   ))}
                 </blockquote>
                 <button className="primary" onClick={reset}>Play Again</button>
+                <a className="ghost" href="/report">View progress report</a>
               </div>
             )}
 
@@ -348,6 +354,7 @@ export default function Home() {
                   <button className="primary" onClick={reset} disabled={busy}>{busy ? "Loading…" : "Play Again"}</button>
                   <button type="button" className="ghost" onClick={() => selectEmployee(null)}>Change person</button>
                 </div>
+                <a className="ghost" href="/report">View progress report</a>
               </div>
             )}
             {error && <p role="alert" className="glass">{error}</p>}

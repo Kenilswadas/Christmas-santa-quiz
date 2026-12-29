@@ -103,6 +103,12 @@ def _pick(pool: list[str], count: int) -> list[str]:
     return sorted(picked, key=lambda i: LEVELS.index(BANK[i].get("level", "medium")))
 
 
+@app.get("/api/py/bank")
+def bank():
+    # For the progress report: only ids and levels, never text or answers
+    return {"total": len(BANK), "questions": [{"id": i, "level": q.get("level", "medium")} for i, q in BANK.items()]}
+
+
 @app.get("/api/py/questions")
 def questions(employee: Optional[str] = None, exclude: str = ""):
     # Both modes. Company mode also ties the session to an employee (who may have their own count).
