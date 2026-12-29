@@ -9,4 +9,6 @@ export const APP_CONFIG = {
   IS_COMPANY_MODE: flag(process.env.NEXT_PUBLIC_IS_COMPANY_MODE, false),
   COMPANY_NAME: process.env.NEXT_PUBLIC_COMPANY_NAME?.trim() || "Softcoding Solutions",
   COMPANY_SHORT_NAME: process.env.NEXT_PUBLIC_COMPANY_SHORT_NAME?.trim() || "Softcoding",
+  // true (default): plain quiz for everyone, no videos, gifts or animations, straight to the result
+  STATIC_MODE: flag(process.env.NEXT_PUBLIC_STATIC_MODE, true),
 };

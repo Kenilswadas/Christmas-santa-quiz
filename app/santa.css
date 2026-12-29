@@ -93,7 +93,7 @@
 .team .none { padding: 14px; text-align: center; opacity: 0.85; }
 
 .ui .progress { margin: 8px 0 0; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffe9a3cc; }
-.code { margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; background: #020817cc; border: 1px solid #ffd16633; color: #d7f5e6; font: 0.95rem/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: left; text-shadow: none; white-space: pre; overflow-x: auto; }
+.code { margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; background: #020817; border: 1px solid #ffd16633; color: #d7f5e6; font: 0.95rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: left; text-shadow: none; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
 .explain { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #ffd16614; border: 1px solid #ffd16644; text-align: left; }
 .explain p { margin: 4px 0; font-size: 1rem; }
 .ui .score-message { font-weight: 700; color: #ffe9a3; }
@@ -131,3 +131,12 @@
 /* Static mode (per-employee staticMode flag): no snow, aurora or CSS animation */
 .stage.still .flake, .stage.still .aurora { display: none; }
 .stage.still *, .stage.still *::before, .stage.still *::after { animation: none !important; transition: none !important; }
+
+/* Readable questions: plain font for the question, level badge, comfortable options */
+.ui h2.question { font-family: Nunito, sans-serif; font-size: 1.25rem; font-weight: 700; line-height: 1.35; color: #fff4d6; }
+.option { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.98rem; }
+.ui .progress { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+.level { padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; letter-spacing: 0.08em; color: #06102b; text-shadow: none; }
+.level.easy { background: #8ff0c4; } .level.medium { background: #ffd166; } .level.hard { background: #ff8a8a; }
+.ui.quiz .glass { width: min(100%, 520px); }
+@media (max-width: 480px) { .code { font-size: 0.86rem; padding: 10px 12px; } .ui h2.question { font-size: 1.12rem; } .lights { gap: 8px; } .lights i { width: 11px; height: 11px; } }

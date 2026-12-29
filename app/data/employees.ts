@@ -11,7 +11,7 @@ export type EmployeeProfile = {
   skillTags?: string[];
   greeting?: string;
   // Optional per-person quiz settings
-  questionCount?: number; // default 5
+  questionCount?: number; // default: QUESTION_COUNT on the backend (15)
   staticMode?: boolean; // no videos, gifts or animations: quiz then result
 };
 

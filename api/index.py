@@ -35,7 +35,8 @@ QUOTES = [
 
 EMPLOYEES = {e["id"]: e for e in json.loads(Path(__file__).with_name("employees.json").read_text(encoding="utf-8"))}
 BANK = {q["id"]: q for q in QUESTION_BANK}
-QUESTIONS_PER_QUIZ = 5
+QUESTIONS_PER_QUIZ = int(os.environ.get("QUESTION_COUNT", "15"))  # per game, unless an employee overrides it
+LEVELS = ("easy", "medium", "hard")
 
 SCORE_MESSAGES = {
     5: "Brilliant! You made Santa's workshop proud!",
@@ -87,23 +88,40 @@ def employees(q: str = ""):
             for e in EMPLOYEES.values() if q in e["name"].lower()]
 
 
+def _pick(pool: list[str], count: int) -> list[str]:
+    """Pick `count` questions, spread evenly over the levels, ordered easy -> medium -> hard."""
+    by_level = {lv: [i for i in pool if BANK[i].get("level", "medium") == lv] for lv in LEVELS}
+    for ids in by_level.values():
+        random.shuffle(ids)
+    picked = []
+    for n, lv in enumerate(LEVELS):  # an even share per level (the remainder goes to the earlier levels)
+        share = count // len(LEVELS) + (n < count % len(LEVELS))
+        picked += by_level[lv][:share]
+    leftovers = [i for lv in LEVELS for i in by_level[lv] if i not in picked]
+    random.shuffle(leftovers)
+    picked += leftovers[: count - len(picked)]  # a level ran short: top up from the others
+    return sorted(picked, key=lambda i: LEVELS.index(BANK[i].get("level", "medium")))
+
+
 @app.get("/api/py/questions")
 def questions(employee: Optional[str] = None, exclude: str = ""):
-    # Both modes: five random questions from the bank. Company mode also ties the session to an employee.
+    # Both modes. Company mode also ties the session to an employee (who may have their own count).
     count = QUESTIONS_PER_QUIZ
     if employee is not None:
-        count = min(int(_employee(employee).get("questionCount", QUESTIONS_PER_QUIZ)), len(BANK))
-    # No repeats: skip questions this visitor has already seen (sent by the browser);
-    # once too few unseen ones are left, start a fresh round over the whole bank
+        count = int(_employee(employee).get("questionCount", QUESTIONS_PER_QUIZ))
+    count = min(count, len(BANK))
+    # No repeats: skip every question this device has already seen (sent by the browser);
+    # only when too few unseen ones are left does a fresh round over the whole bank begin
     seen = set(exclude.split(","))
     pool = [i for i in BANK if i not in seen]
     if len(pool) < count:
         pool = list(BANK)
-    ids = random.sample(pool, count)  # unique, randomly ordered
+    ids = _pick(pool, count)
     return {
         "session": _sign({"employee": employee, "ids": ids, "results": {}, "created": time.time(), "nonce": secrets.token_hex(4)}),
         "total": count,
-        "questions": [{"id": i, "q": BANK[i]["q"], "code": BANK[i].get("code"), "options": BANK[i]["options"]} for i in ids],
+        "questions": [{"id": i, "q": BANK[i]["q"], "code": BANK[i].get("code"), "options": BANK[i]["options"],
+                       "level": BANK[i].get("level", "medium")} for i in ids],
     }
 
 

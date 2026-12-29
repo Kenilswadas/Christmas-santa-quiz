@@ -11,7 +11,7 @@ import { APP_CONFIG } from "./config";
 import { EmployeeProfile, finaleHeadline, findEmployee, santaGreeting } from "./data/employees";
 import "./santa.css";
 
-type Question = { id: string; q: string; code?: string | null; options: string[] };
+type Question = { id: string; q: string; code?: string | null; options: string[]; level?: "easy" | "medium" | "hard" };
 type Result = { score: number; quote: string; scoreMessage?: string };
 type Picked = { choice: string; correct: boolean; answer?: string; explanation?: string };
 type Scene = "entrance" | "quiz" | "workshop" | "count" | "reveal" | "finale";
@@ -48,7 +48,7 @@ export default function Home() {
 
   const employee = findEmployee(employeeId);
   // Static mode (per employee): no videos, gifts or animations, straight from quiz to result
-  const still = COMPANY && !!employee?.staticMode;
+  const still = APP_CONFIG.STATIC_MODE || (COMPANY && !!employee?.staticMode);
   MotionGlobalConfig.skipAnimations = still;
   const who = employee?.shortName ?? name;
 
@@ -86,7 +86,8 @@ export default function Home() {
     const me = run.current;
     setBusy(true);
     // Remember which questions this person has seen so the next game has no repeats
-    const seenKey = `santa-seen:${(COMPANY && forEmployee?.id) || "public"}`;
+    // One memory per device, shared by everyone who plays on it, so no question ever repeats here
+    const seenKey = "santa-seen";
     let seen: string[] = [];
     try { seen = JSON.parse(localStorage.getItem(seenKey) || "[]"); } catch {}
     const exclude = `exclude=${encodeURIComponent(seen.join(","))}`;
@@ -128,7 +129,7 @@ export default function Home() {
       } else {
         const data = await call("/api/py/submit", { session: check.session });
         if (me !== run.current) return;
-        if (data) { setResult(data); setScene("workshop"); }
+        if (data) { setResult(data); setScene(still ? "finale" : "workshop"); }
         else setPicked(null);
       }
     }
@@ -252,7 +253,6 @@ export default function Home() {
                 <p className="eyebrow">🎅 Santa found you on his list</p>
                 <h1>{employee.name}</h1>
                 <p className="santa-says">{santaGreeting(employee)}</p>
-                {(employee.questionCount ?? 5) !== 5 && <p>Santa has prepared {employee.questionCount} questions just for you!</p>}
                 <button className="primary" disabled={busy}>{busy ? "Loading…" : "Start My Christmas Adventure"}</button>
                 <button type="button" className="ghost" onClick={() => selectEmployee(null)}>Not {employee.shortName}? Choose another name</button>
               </form>
@@ -263,26 +263,29 @@ export default function Home() {
                 <div className="lights" role="img" aria-label={`Question ${index + 1} of ${questions.length}`}>
                   {questions.map((x, i) => <i key={x.id} className={i <= index ? "on" : ""} />)}
                 </div>
-                {COMPANY && <p className="progress">Question {index + 1} of {questions.length}</p>}
+                <p className="progress">
+                  Question {index + 1} of {questions.length}
+                  {q.level && <span className={`level ${q.level}`}>{q.level}</span>}
+                </p>
                 <p className="santa-says" aria-live="polite">
                   {COMPANY
                     ? picked ? (picked.correct ? "🎅 Wonderful! Santa is impressed. Keep going!" : "🎅 Not quite, but every answer is a chance to learn something new. Here’s how it works…")
                       : index === 0 ? `🎅 ${who}, here is my first challenge!` : "🎅 You can do it!"
                     : picked ? (picked.correct ? "🎅 Ho ho! That’s right!" : "🎅 Not quite, but keep going!") : index === 0 ? `🎅 ${name}, here is my challenge!` : "🎅 You can do it!"}
                 </p>
-                <h2>{q.q}</h2>
+                <h2 className="question">{q.q}</h2>
                 {q.code && <pre className="code"><code>{q.code}</code></pre>}
                 {q.options.map((o, i) => (
                   <motion.button key={o} disabled={busy || (COMPANY && !!picked)} onClick={() => (COMPANY ? chooseCompany(o) : choosePublic(o))}
                     className={`option ${picked?.choice === o ? (picked.correct ? "right" : "wrong") : picked?.answer === o ? "right" : ""}`}
-                    initial={{ opacity: 0, x: -30 }} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }}
-                    animate={{ opacity: 1, x: picked?.choice === o && !picked.correct ? [0, -10, 10, -6, 0] : 0 }}
+                    initial={still ? false : { opacity: 0, x: -30 }} whileHover={still ? undefined : { scale: 1.03 }} whileTap={still ? undefined : { scale: 0.96 }}
+                    animate={{ opacity: 1, x: !still && picked?.choice === o && !picked.correct ? [0, -10, 10, -6, 0] : 0 }}
                     transition={{ delay: picked ? 0 : i * 0.08 }}>
                     {o}
                   </motion.button>
                 ))}
                 {COMPANY && picked && (
-                  <motion.div className="explain" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+                  <motion.div className="explain" initial={still ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
                     {!picked.correct && <p><b>Answer:</b> {picked.answer}</p>}
                     <p>{picked.explanation}</p>
                     <button className="primary" onClick={nextQuestion} disabled={busy} autoFocus>
